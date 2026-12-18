@@ -1,4 +1,4 @@
-use cef_wrapper::cef_capi_sys::{
+use cef_sys::cef_capi_sys::{
     cef_base_ref_counted_t, cef_browser_t, cef_paint_element_type_t, cef_rect_t,
     cef_render_handler_t, cef_screen_info_t,
 };

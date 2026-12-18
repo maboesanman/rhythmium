@@ -1,5 +1,5 @@
 #[cfg(target_os = "macos")]
-use cef_wrapper::cef_wrapper_sys::cef_load_library;
+use cef_sys::cef_wrapper_sys::cef_load_library;
 
 use crate::structs::main_args::MainArgs;
 

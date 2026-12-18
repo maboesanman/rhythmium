@@ -5,7 +5,7 @@ use std::{
     ptr::NonNull,
 };
 
-use cef_wrapper::cef_capi_sys::cef_base_scoped_t;
+use cef_sys::cef_capi_sys::cef_base_scoped_t;
 
 use super::starts_with::{StartsWith, StartsWithExt as _};
 

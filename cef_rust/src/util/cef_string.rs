@@ -1,6 +1,6 @@
-use std::{borrow::Borrow, marker::PhantomData, mem::ManuallyDrop};
+use std::{borrow::Borrow, mem::ManuallyDrop};
 
-use cef_wrapper::cef_capi_sys::{cef_string_userfree_t, cef_string_userfree_utf16_alloc, cef_string_userfree_utf16_free, cef_string_userfree_utf16_t, cef_string_utf16_t};
+use cef_sys::cef_capi_sys::{cef_string_userfree_t, cef_string_userfree_utf16_alloc, cef_string_userfree_utf16_free, cef_string_userfree_utf16_t, cef_string_utf16_t};
 use widestring::{U16Str, U16String};
 
 const HEADER_BYTES: usize = std::mem::size_of::<usize>();
@@ -31,7 +31,7 @@ impl From<&str> for Box<CefRustStr> {
 
 impl Borrow<widestring::U16Str> for CefRustStr {
     fn borrow(&self) -> &widestring::U16Str {
-        widestring::U16Str::from_slice(&self.data)
+        &self.data
     }
 }
 

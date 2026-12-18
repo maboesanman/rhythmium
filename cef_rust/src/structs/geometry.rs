@@ -1,4 +1,4 @@
-use cef_wrapper::cef_capi_sys::{cef_point_t, cef_rect_t};
+use cef_sys::cef_capi_sys::{cef_point_t, cef_rect_t};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Point {

@@ -1,6 +1,6 @@
 use std::num::NonZeroU32;
 
-use cef_wrapper::cef_capi_sys::{
+use cef_sys::cef_capi_sys::{
     cef_browser_settings_t, cef_state_t_STATE_DEFAULT, cef_state_t_STATE_DISABLED, cef_state_t_STATE_ENABLED,
 };
 

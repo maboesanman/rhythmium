@@ -1,6 +1,6 @@
 use std::ffi::{CString, c_char, c_int};
 
-use cef_wrapper::cef_capi_sys::cef_main_args_t;
+use cef_sys::cef_capi_sys::cef_main_args_t;
 
 #[derive(Debug, Clone)]
 pub struct MainArgs {

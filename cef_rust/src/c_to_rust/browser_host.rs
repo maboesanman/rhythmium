@@ -1,4 +1,4 @@
-use cef_wrapper::cef_capi_sys::{self, cef_base_ref_counted_t, cef_browser_host_t, cef_client_t};
+use cef_sys::cef_capi_sys::{self, cef_base_ref_counted_t, cef_browser_host_t, cef_client_t};
 use std::ptr;
 
 use crate::{

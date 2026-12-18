@@ -362,20 +362,20 @@ name = "cef_mac_helper"
 version = "0.1.0"
 dependencies = [
  "cef_rust",
- "cef_wrapper",
+ "cef_sys",
 ]
 
 [[package]]
 name = "cef_rust"
 version = "0.1.0"
 dependencies = [
- "cef_wrapper",
+ "cef_sys",
  "flagset",
  "widestring",
 ]
 
 [[package]]
-name = "cef_wrapper"
+name = "cef_sys"
 version = "0.1.0"
 dependencies = [
  "bindgen",

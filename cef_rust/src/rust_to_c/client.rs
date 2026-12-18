@@ -1,6 +1,6 @@
 // use crate::util::{cef_arc::{CefArc, VTableKindArc}, cef_type::VTable};
 
-use cef_wrapper::cef_capi_sys::{
+use cef_sys::cef_capi_sys::{
     cef_base_ref_counted_t, cef_client_t, cef_life_span_handler_t, cef_render_handler_t,
 };
 

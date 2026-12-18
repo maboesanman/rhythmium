@@ -5,4 +5,4 @@ edition.workspace = true
 
 [dependencies]
 cef_rust.workspace = true
-cef_wrapper.workspace = true
+cef_sys.workspace = true

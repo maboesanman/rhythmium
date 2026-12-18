@@ -3,8 +3,8 @@
         {
             "name": "Mac",
             "includePath": [
-                "${workspaceFolder}/cef_wrapper/cef/**",
-                "${workspaceFolder}/cef_wrapper/cef/third_party/**"
+                "${workspaceFolder}/cef_sys/cef/**",
+                "${workspaceFolder}/cef_sys/cef/third_party/**"
             ],
             "defines": [],
             "macFrameworkPath": [

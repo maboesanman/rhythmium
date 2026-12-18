@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use cef_wrapper::cef_capi_sys::{
+use cef_sys::cef_capi_sys::{
     cef_base_ref_counted_t, cef_command_line_create, cef_command_line_t, cef_main_args_t,
 };
 

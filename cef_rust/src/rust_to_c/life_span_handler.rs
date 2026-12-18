@@ -1,4 +1,4 @@
-use cef_wrapper::cef_capi_sys::{cef_base_ref_counted_t, cef_browser_t, cef_life_span_handler_t};
+use cef_sys::cef_capi_sys::{cef_base_ref_counted_t, cef_browser_t, cef_life_span_handler_t};
 
 use crate::{
     c_to_rust::browser::Browser, util::{

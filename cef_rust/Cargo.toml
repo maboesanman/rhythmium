@@ -15,6 +15,6 @@ sandbox = []
 bundled = []
 
 [dependencies]
-cef_wrapper.workspace = true
-flagset = "0.4.4"
-widestring = "1.2.1"
+cef_sys.workspace = true
+flagset.workspace = true
+widestring.workspace = true

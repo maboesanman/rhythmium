@@ -1,0 +1,14 @@
+[package]
+name = "cef_sys"
+description = "rust bindings generated from the cef capi"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+doctest = false
+
+[build-dependencies]
+cmake.workspace = true
+bindgen.workspace = true
+regex.workspace = true
+cc.workspace = true

@@ -1,6 +1,6 @@
 use std::ffi::CStr;
 
-use cef_wrapper::{
+use cef_sys::{
     CEF_API_HASH_PLATFORM, CEF_API_VERSION_VALUE,
     cef_capi_sys::{cef_initialize, cef_api_hash},
 };

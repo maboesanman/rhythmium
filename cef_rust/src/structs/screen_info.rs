@@ -1,4 +1,4 @@
-use cef_wrapper::cef_capi_sys::cef_screen_info_t;
+use cef_sys::cef_capi_sys::cef_screen_info_t;
 
 use super::geometry::Rect;
 

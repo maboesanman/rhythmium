@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use cef_wrapper::cef_capi_sys::cef_settings_t;
+use cef_sys::cef_capi_sys::cef_settings_t;
 
 use crate::{
     enums::{log_item::LogItems, log_severity::LogSeverity},

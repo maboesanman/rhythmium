@@ -1,7 +1,7 @@
 use std::{ops::Deref, ptr::NonNull, sync::Arc};
 
 use super::starts_with::{StartsWith, StartsWithExt as _};
-use cef_wrapper::cef_capi_sys::cef_base_ref_counted_t;
+use cef_sys::cef_capi_sys::cef_base_ref_counted_t;
 use std::fmt::Debug;
 
 /// A reference counted wrapper for CEF types.
@@ -100,7 +100,7 @@ impl<V: StartsWith<cef_base_ref_counted_t>, R> CefArcFromRust<V, R> {
 mod c_callbacks {
     use std::sync::Arc;
 
-    use cef_wrapper::cef_capi_sys::cef_base_ref_counted_t;
+    use cef_sys::cef_capi_sys::cef_base_ref_counted_t;
 
     use crate::util::wrap_boolean::wrap_boolean;
 

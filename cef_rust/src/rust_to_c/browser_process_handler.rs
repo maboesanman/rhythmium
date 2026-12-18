@@ -1,6 +1,6 @@
 use std::cell::UnsafeCell;
 
-use cef_wrapper::cef_capi_sys::{
+use cef_sys::cef_capi_sys::{
     _cef_browser_process_handler_t, cef_base_ref_counted_t, cef_browser_process_handler_t,
 };
 

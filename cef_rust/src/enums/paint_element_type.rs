@@ -1,4 +1,4 @@
-use cef_wrapper::cef_capi_sys::{
+use cef_sys::cef_capi_sys::{
     cef_paint_element_type_t, cef_paint_element_type_t_PET_POPUP, cef_paint_element_type_t_PET_VIEW,
 };
 

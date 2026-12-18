@@ -3,7 +3,7 @@ resolver = "2"
 members = [
   "rhythmium",
   "cef_rust",
-  "cef_wrapper",
+  "cef_sys",
   "cef_mac_helper",
   "cozal",
 ]
@@ -16,7 +16,7 @@ authors = ["Mason Boeman <masonboeman@gmail.com"]
 [workspace.dependencies]
 anyhow = "1.0.75"
 bytemuck = { version = "1.14.0", features = ["derive"] }
-cef_wrapper = { path = "./cef_wrapper" }
+cef_sys = { path = "./cef_sys" }
 cozal = { path = "./cozal" }
 env_logger = "0.11.3"
 fs_extra = "1.3"
@@ -31,3 +31,9 @@ taffy = "0.5.2"
 tokio = { version = "1.35.0", features = ["macros", "rt-multi-thread"] }
 wgpu = "22.0"
 winit = "0.30.4"
+flagset = "0.4.4"
+widestring = "1.2.1"
+cmake = "0.1"
+bindgen = "0.73.2"
+regex = "1.10.3"
+cc = "1"
