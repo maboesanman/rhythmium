@@ -16,7 +16,6 @@ futures-util = "0.3.31"
 futures-executor = "0.3.31"
 futures-test = "0.3.31"
 uuid = { version = "1.10.0", features = ["v4"] }
-type_erased_vec = "0.2.0"
 rand.workspace = true
 rand_chacha = "0.3.1"
 parking_lot.workspace = true

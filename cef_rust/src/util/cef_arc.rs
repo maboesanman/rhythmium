@@ -19,8 +19,16 @@ impl<T: Debug + StartsWith<cef_base_ref_counted_t>> Debug for CefArc<T> {
     }
 }
 
-unsafe impl<T: StartsWith<cef_base_ref_counted_t>> Send for CefArc<T> {}
-unsafe impl<T: StartsWith<cef_base_ref_counted_t>> Sync for CefArc<T> {}
+unsafe impl<T: StartsWith<cef_base_ref_counted_t> + Send + Sync> Send for CefArc<T> {}
+unsafe impl<T: StartsWith<cef_base_ref_counted_t> + Send + Sync> Sync for CefArc<T> {}
+
+impl<T: StartsWith<cef_base_ref_counted_t>> Deref for CefArc<T> {
+    type Target = T;
+
+    fn deref(&self) -> &Self::Target {
+        unsafe { self.ptr.as_ref() }
+    }
+}
 
 impl<T: StartsWith<cef_base_ref_counted_t>> Drop for CefArc<T> {
     fn drop(&mut self) {
@@ -38,6 +46,18 @@ impl<T: StartsWith<cef_base_ref_counted_t>> Clone for CefArc<T> {
             base.add_ref.unwrap()(base as *const _ as *mut _);
         }
         Self { ptr: self.ptr }
+    }
+}
+
+impl<T: StartsWith<cef_base_ref_counted_t>> AsRef<T> for CefArc<T> {
+    fn as_ref(&self) -> &T {
+        unsafe { self.ptr.as_ref() }
+    }
+}
+
+impl<'a, T: StartsWith<cef_base_ref_counted_t>> From<&'a T> for CefArc<T> {
+    fn from(_value: &'a T) -> Self {
+        todo!()
     }
 }
 
@@ -64,18 +84,7 @@ unsafe impl<V: StartsWith<cef_base_ref_counted_t>, R> StartsWith<cef_base_ref_co
 }
 
 impl<V: StartsWith<cef_base_ref_counted_t>, R> CefArcFromRust<V, R> {
-    /// capi_v_table is the partially completed vtable.
-    /// the values in the base will be populatef by this function.
-    pub(crate) fn new(mut capi_v_table: V, rust_impl: R) -> Self {
-        let base = capi_v_table.get_start_mut();
-        // the purpose of size is to be a versioning check. it is the size of the vtable,
-        // not the allocation (and in particular not the rust_impl in our case)
-        base.size = std::mem::size_of::<V>();
-        base.add_ref = Some(c_callbacks::add_ref_ptr::<V, R>);
-        base.release = Some(c_callbacks::release_ptr::<V, R>);
-        base.has_one_ref = Some(c_callbacks::has_one_ref_ptr::<V, R>);
-        base.has_at_least_one_ref = Some(c_callbacks::has_at_least_one_ref_ptr::<V, R>);
-
+    pub(crate) fn new(capi_v_table: V, rust_impl: R) -> Self {
         Self {
             capi_v_table,
             rust_impl,
@@ -145,21 +154,15 @@ mod c_callbacks {
     }
 }
 
-impl<T: StartsWith<cef_base_ref_counted_t>> Deref for CefArc<T> {
-    type Target = T;
-
-    fn deref(&self) -> &Self::Target {
-        unsafe { self.ptr.as_ref() }
-    }
-}
-
-pub(crate) fn uninit_arc_vtable() -> cef_base_ref_counted_t {
+pub(crate) fn base_arc_vtable<V: StartsWith<cef_base_ref_counted_t>, R>() -> cef_base_ref_counted_t {
     cef_base_ref_counted_t {
-        size: 0,
-        add_ref: None,
-        release: None,
-        has_one_ref: None,
-        has_at_least_one_ref: None,
+        // the purpose of size is to be a versioning check. It is the size of the vtable,
+        // not the allocation (and in particular not the rust_impl in our case)
+        size: std::mem::size_of::<V>(),
+        add_ref: Some(c_callbacks::add_ref_ptr::<V, R>),
+        release: Some(c_callbacks::release_ptr::<V, R>),
+        has_one_ref: Some(c_callbacks::has_one_ref_ptr::<V, R>),
+        has_at_least_one_ref: Some(c_callbacks::has_at_least_one_ref_ptr::<V, R>),
     }
 }
 

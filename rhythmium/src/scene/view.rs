@@ -4,7 +4,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use rust_cef::functions::message_loop::do_message_loop_work;
+use cef_rust::functions::message_loop::do_message_loop_work;
 use wgpu::{CommandEncoder, TextureView};
 use winit::{
     application::ApplicationHandler,

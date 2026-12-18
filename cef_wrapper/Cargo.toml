@@ -9,6 +9,6 @@ doctest = false
 
 [build-dependencies]
 cmake = "0.1"
-bindgen = "0.71.1"
+bindgen = "0.73.2"
 regex = "1.10.3"
 cc = "1"

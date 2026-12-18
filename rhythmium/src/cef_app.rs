@@ -1,5 +1,5 @@
 use parking_lot::Mutex;
-use rust_cef::{
+use cef_rust::{
     c_to_rust::command_line::CommandLine,
     enums::log_severity::LogSeverity,
     rust_to_c::{

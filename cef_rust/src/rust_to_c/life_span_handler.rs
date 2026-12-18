@@ -1,10 +1,8 @@
 use cef_wrapper::cef_capi_sys::{cef_base_ref_counted_t, cef_browser_t, cef_life_span_handler_t};
 
 use crate::{
-    c_to_rust::browser::Browser,
-    util::{
-        cef_arc::{CefArc, CefArcFromRust, uninit_arc_vtable},
-        starts_with::StartsWith,
+    c_to_rust::browser::Browser, util::{
+        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, starts_with::StartsWith,
     },
 };
 
@@ -18,7 +16,7 @@ unsafe impl StartsWith<cef_base_ref_counted_t> for cef_life_span_handler_t {}
 impl LifeSpanHandler {
     pub fn new<C: LifeSpanHandlerConfig>(config: C) -> CefArc<Self> {
         let v_table = LifeSpanHandler(cef_life_span_handler_t {
-            base: uninit_arc_vtable(),
+            base: base_arc_vtable::<cef_life_span_handler_t, C>(),
             on_before_popup: None,
             on_before_popup_aborted: None,
             on_before_dev_tools_popup: None,

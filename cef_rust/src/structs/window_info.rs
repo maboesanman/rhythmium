@@ -1,5 +1,3 @@
-use std::ptr;
-
 use cef_wrapper::cef_capi_sys::{cef_runtime_style_t_CEF_RUNTIME_STYLE_ALLOY, cef_window_info_t};
 
 use crate::util::{cef_string, wrap_boolean::wrap_boolean};

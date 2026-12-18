@@ -3,7 +3,7 @@
 use std::{process::exit, thread};
 
 use cef_app::RhythmiumCefApp;
-use rust_cef::functions::initialize::initialize_from_env;
+use cef_rust::functions::initialize::initialize_from_env;
 use scene::{
     image_view::{ImageFit, ImageViewBuilder},
     scene_view::SceneViewBuilder,

@@ -14,7 +14,7 @@ image = { workspace = true, features = ["jpeg", "png"] }
 log.workspace = true
 parking_lot.workspace = true
 rand.workspace = true
-rust_cef.workspace = true
+cef_rust.workspace = true
 serde.workspace = true
 taffy = { workspace = true, features = ["serde"] }
 tokio.workspace = true
@@ -23,4 +23,4 @@ winit.workspace = true
 
 [features]
 default = []
-bundled = ["rust_cef/bundled"]
+bundled = ["cef_rust/bundled"]

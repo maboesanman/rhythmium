@@ -5,8 +5,7 @@ use cef_wrapper::cef_capi_sys::{
 };
 
 use crate::util::{
-    cef_arc::{CefArc, CefArcFromRust, uninit_arc_vtable},
-    starts_with::StartsWith,
+    cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, starts_with::StartsWith,
 };
 
 #[repr(transparent)]
@@ -22,7 +21,7 @@ impl BrowserProcessHandler {
         browser_process_state: C::BrowserProcessState,
     ) -> CefArc<Self> {
         let v_table = BrowserProcessHandler(cef_browser_process_handler_t {
-            base: uninit_arc_vtable(),
+            base: base_arc_vtable::<cef_browser_process_handler_t, C>(),
             on_schedule_message_pump_work: Some(C::on_schedule_message_pump_work_raw),
             on_register_custom_preferences: None,
             on_context_initialized: None,

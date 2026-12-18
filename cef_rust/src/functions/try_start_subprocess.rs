@@ -1,5 +1,3 @@
-use std::ffi::CString;
-
 #[cfg(target_os = "macos")]
 use cef_wrapper::cef_wrapper_sys::cef_load_library;
 
@@ -24,7 +22,7 @@ pub fn try_start_subprocess_from_rel_cef_framework_path(rel_cef_framework_path: 
         .join(rel_cef_framework_path)
         .join(rel_chromium_framework_path);
 
-    let arg = CString::new(path.to_str().unwrap()).unwrap();
+    let arg = std::ffi::CString::new(path.to_str().unwrap()).unwrap();
     let result = unsafe { cef_load_library(arg.as_ptr()) };
 
     if result == 0 {

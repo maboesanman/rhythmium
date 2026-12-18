@@ -1,7 +1,7 @@
 use std::{num::NonZeroU32, sync::Arc};
 
 use parking_lot::RwLock;
-use rust_cef::{
+use cef_rust::{
     c_to_rust::{browser::Browser, browser_host::BrowserHost},
     rust_to_c::{
         client::{Client, ClientConfig},
@@ -213,7 +213,7 @@ impl WebView {
 
         let size = Arc::new(RwLock::new(size));
 
-        let window_info = rust_cef::structs::window_info::WindowInfo {
+        let window_info = cef_rust::structs::window_info::WindowInfo {
             window_name: "".into(),
             bounds: Rect {
                 x: 0,
@@ -226,7 +226,7 @@ impl WebView {
             external_begin_frame_enabled: false,
         };
 
-        let browser_settings = rust_cef::structs::browser_settings::BrowserSettings {
+        let browser_settings = cef_rust::structs::browser_settings::BrowserSettings {
             windowless_frame_rate: NonZeroU32::new(60),
             ..Default::default()
         };
@@ -402,7 +402,7 @@ impl RenderHandlerConfig for WebViewRenderHandler {
     fn on_paint(
         &mut self,
         _browser: CefArc<Browser>,
-        _paint_element_type: rust_cef::enums::paint_element_type::PaintElementType,
+        _paint_element_type: cef_rust::enums::paint_element_type::PaintElementType,
         dirty_rects: &[Rect],
         buffer: &[u8],
         width: usize,

@@ -17,6 +17,9 @@ pub struct CefBox<T: StartsWith<cef_base_scoped_t>> {
     pub(crate) ptr: NonNull<T>,
 }
 
+unsafe impl<T: StartsWith<cef_base_scoped_t> + Send> Send for CefBox<T> {}
+unsafe impl<T: StartsWith<cef_base_scoped_t> + Send> Sync for CefBox<T> {}
+
 impl<T: StartsWith<cef_base_scoped_t>> Drop for CefBox<T> {
     fn drop(&mut self) {
         unsafe {
@@ -93,22 +96,22 @@ impl<V: StartsWith<cef_base_scoped_t>, R> DerefMut for CefBox<CefBoxFromRust<V, 
 }
 
 impl<T: StartsWith<cef_base_scoped_t>> CefBox<T> {
-    pub(crate) fn uninit_box_vtable() -> cef_base_scoped_t {
-        cef_base_scoped_t { size: 0, del: None }
-    }
-
     pub(crate) fn type_erase<U>(self) -> CefBox<U>
     where
         U: StartsWith<cef_base_scoped_t>,
         T: StartsWith<U>,
     {
         CefBox {
-            ptr: self.ptr.cast(),
+            ptr: self.into_non_null().cast(),
         }
     }
 
     pub(crate) fn into_raw(self) -> *mut T {
-        std::mem::ManuallyDrop::new(self).ptr.as_ptr()
+        self.into_non_null().as_ptr()
+    }
+
+    fn into_non_null(self) -> NonNull<T> {
+        std::mem::ManuallyDrop::new(self).ptr
     }
 
     pub(crate) unsafe fn from_raw(ptr: *mut T) -> Self {

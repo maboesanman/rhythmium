@@ -1,6 +1,7 @@
-use std::mem::ManuallyDrop;
+use std::{borrow::Borrow, marker::PhantomData, mem::ManuallyDrop};
 
-use cef_wrapper::cef_capi_sys::{cef_string_userfree_t, cef_string_utf16_t};
+use cef_wrapper::cef_capi_sys::{cef_string_userfree_t, cef_string_userfree_utf16_alloc, cef_string_userfree_utf16_free, cef_string_userfree_utf16_t, cef_string_utf16_t};
+use widestring::{U16Str, U16String};
 
 const HEADER_BYTES: usize = std::mem::size_of::<usize>();
 const HEADER_LENGTH: usize = HEADER_BYTES >> 1;
@@ -14,52 +15,59 @@ const HEADER_LENGTH: usize = HEADER_BYTES >> 1;
 /// the destructor then recovers the length by subtracting HEADER_LENGTH from the pointer it is given,
 /// then casts to a Box<CefStr> and drops it.
 #[repr(C)]
-struct CefStr {
+struct CefRustStr {
     // this is the length of the data, not the length of the header.
     length: usize,
 
     // this is the unsized u16 slice. because this is unsized, it must be the last field.
-    data: [u16],
+    data: widestring::U16Str,
 }
 
-impl<T: IntoIterator<Item = u16>> From<T> for Box<CefStr> {
-    fn from(value: T) -> Self {
-        let header_data = (0..HEADER_LENGTH).map(|_| 0);
-        let all_data = Box::into_raw(header_data.chain(value).collect());
-        let (start_ptr, length) = all_data.to_raw_parts();
-
-        unsafe {
-            start_ptr
-                .cast::<usize>()
-                .write_unaligned(length - HEADER_LENGTH)
-        };
-
-        let cef_str_ptr = std::ptr::from_raw_parts_mut::<CefStr>(start_ptr, length);
-
-        unsafe { Box::from_raw(cef_str_ptr) }
+impl From<&str> for Box<CefRustStr> {
+    fn from(value: &str) -> Self {
+        CefRustStr::from_u16_iter(value.encode_utf16())
     }
 }
 
-impl From<Box<CefStr>> for cef_string_utf16_t {
-    fn from(val: Box<CefStr>) -> Self {
-        let length = val.length;
+impl Borrow<widestring::U16Str> for CefRustStr {
+    fn borrow(&self) -> &widestring::U16Str {
+        widestring::U16Str::from_slice(&self.data)
+    }
+}
 
+impl From<&[u16]> for Box<CefRustStr> {
+    fn from(value: &[u16]) -> Self {
+        let mut all_data = Vec::<u16>::with_capacity(value.len() + HEADER_LENGTH);
+        all_data[HEADER_LENGTH..].copy_from_slice(value);
+        let all_data = core::ptr::from_mut(all_data.as_mut_slice());
+
+        CefRustStr::from_data_without_length(all_data)
+    }
+}
+
+impl From<Box<CefRustStr>> for cef_string_utf16_t {
+    fn from(val: Box<CefRustStr>) -> Self {
         let mut manually_drop = ManuallyDrop::new(val);
 
-        let data_ptr = manually_drop.data.as_mut_ptr();
-
         cef_string_utf16_t {
-            str_: data_ptr,
-            length,
-            dtor: Some(CefStr::drop_string),
+            str_: manually_drop.data.as_mut_ptr(),
+            length: manually_drop.length,
+            dtor: Some(CefRustStr::drop_string),
         }
     }
 }
 
-impl CefStr {
+
+
+impl CefRustStr {
+    /// #SAFETY
+    /// data may be considered aligned to usize since it comes from the rust type,
+    /// and we always create it to be aligned to usize.
+    /// if the string comes from cef internally, it will have a different drop impl that
+    /// will respect the semantics that were used to construct that string.
     unsafe extern "C" fn drop_string(ptr: *mut u16) {
         unsafe {
-            let ptr = CefStr::from_data_raw(ptr);
+            let ptr = CefRustStr::from_data_raw(ptr);
             let _ = Box::from_raw(ptr);
         }
     }
@@ -70,12 +78,30 @@ impl CefStr {
 
         std::ptr::from_raw_parts_mut::<Self>(start_ptr, length + HEADER_LENGTH)
     }
+
+    pub fn from_u16_iter(value: impl IntoIterator<Item = u16>) -> Box<Self> {
+        let header_data = (0..HEADER_LENGTH).map(|_| 0);
+        let all_data = Box::into_raw(header_data.chain(value).collect());
+        Self::from_data_without_length(all_data)
+    }
+
+    fn from_data_without_length(data: *mut [u16]) -> Box<Self> {
+        let (start_ptr, length) = data.to_raw_parts();
+
+        unsafe {
+            start_ptr
+                .cast::<usize>()
+                .write_unaligned(length - HEADER_LENGTH)
+        };
+
+        let cef_str_ptr = std::ptr::from_raw_parts_mut::<CefRustStr>(start_ptr, length);
+
+        unsafe { Box::from_raw(cef_str_ptr) }
+    }
 }
 
 pub fn str_into_cef_string_utf16(string: &str) -> cef_string_utf16_t {
-    let string = string.encode_utf16();
-    let string: Box<CefStr> = string.into();
-    string.into()
+    Box::<CefRustStr>::from(string).into()
 }
 
 /// # Safety
@@ -110,6 +136,67 @@ pub unsafe fn cef_string_utf16_into_string(
     let value = String::from_utf16_lossy(bytes);
 
     Some(value)
+}
+
+
+#[repr(transparent)]
+pub struct CefString(cef_string_utf16_t);
+
+#[repr(transparent)]
+pub struct CefOwnedString(cef_string_userfree_utf16_t);
+
+impl Default for CefOwnedString {
+    fn default() -> Self {
+        Self(unsafe { cef_string_userfree_utf16_alloc() })
+    }
+}
+
+impl Drop for CefOwnedString {
+    fn drop(&mut self) {
+        unsafe { cef_string_userfree_utf16_free(self.0); }
+    }
+}
+
+impl std::ops::Deref for CefOwnedString {
+    type Target = CefString;
+
+    fn deref(&self) -> &Self::Target {
+        let ptr: *mut cef_string_utf16_t = self.0;
+        let ptr: *mut CefString = ptr.cast();
+        unsafe { ptr.as_ref_unchecked() }
+    }
+}
+
+impl std::ops::Deref for CefString {
+    type Target = U16Str;
+
+    fn deref(&self) -> &Self::Target {
+        unsafe { U16Str::from_ptr(self.0.str_, self.0.length) }
+    }
+}
+
+impl From<cef_string_userfree_utf16_t> for CefOwnedString {
+    fn from(value: cef_string_userfree_utf16_t) -> Self {
+        CefOwnedString(value)
+    }
+}
+
+const EMPTY_UTF16:cef_string_utf16_t  = cef_string_utf16_t {
+    str_: std::ptr::null_mut(),
+    length: 0,
+    dtor: None,
+};
+
+fn cef_string_utf16_arg(arg: &U16Str) -> cef_string_utf16_t {
+    if arg.is_empty() {
+        return EMPTY_UTF16;
+    }
+
+    cef_string_utf16_t {
+        str_: arg.as_ptr().cast_mut(),
+        length: arg.len(),
+        dtor: None,
+    }
 }
 
 // #[cfg(test)]

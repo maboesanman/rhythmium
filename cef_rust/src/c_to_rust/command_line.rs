@@ -194,14 +194,7 @@ impl CommandLine {
         let wrapper = str_into_cef_string_utf16(wrapper);
         unsafe { prepend_wrapper(self_ptr, &wrapper) }
     }
-}
 
-pub enum ProcessType {
-    Browser,
-    Render,
-    Other,
-}
-impl CommandLine {
     pub fn get_process_type(&self) -> ProcessType {
         let switch_value = self.get_switch_value("kProcessType");
         match switch_value.as_deref() {
@@ -212,4 +205,10 @@ impl CommandLine {
             Some(_) => ProcessType::Other,
         }
     }
+}
+
+pub enum ProcessType {
+    Browser,
+    Render,
+    Other,
 }

@@ -82,7 +82,7 @@ impl From<&Settings> for cef_settings_t {
             #[cfg(target_os = "macos")]
             locales_dir_path: str_into_cef_string_utf16(""),
             #[cfg(not(target_os = "macos"))]
-            locales_dir_path: wrap_string(&value.locales_dir_path),
+            locales_dir_path: wrap_pathbuf(&value.locales_dir_path),
             log_file: wrap_string(&value.log_file),
             log_items: value.log_items.into(),
             log_severity: value.log_severity.into(),

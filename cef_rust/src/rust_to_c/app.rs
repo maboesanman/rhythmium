@@ -1,4 +1,4 @@
-use std::cell::UnsafeCell;
+use std::{borrow::Borrow, cell::UnsafeCell};
 
 use cef_wrapper::cef_capi_sys::{
     cef_app_t, cef_base_ref_counted_t, cef_browser_process_handler_t, cef_command_line_t,
@@ -6,11 +6,8 @@ use cef_wrapper::cef_capi_sys::{
 };
 
 use crate::{
-    c_to_rust::command_line::CommandLine,
-    util::{
-        cef_arc::{CefArc, CefArcFromRust, uninit_arc_vtable},
-        cef_string::cef_string_utf16_into_string,
-        starts_with::StartsWith,
+    c_to_rust::command_line::CommandLine, util::{
+        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, cef_string::cef_string_utf16_into_string, starts_with::StartsWith,
     },
 };
 
@@ -23,6 +20,12 @@ unsafe impl StartsWith<cef_app_t> for App {}
 unsafe impl StartsWith<cef_base_ref_counted_t> for App {}
 unsafe impl StartsWith<cef_base_ref_counted_t> for cef_app_t {}
 
+impl Borrow<App> for CefArc<App> {
+    fn borrow(&self) -> &App {
+        self.as_ref()
+    }
+}
+
 impl App {
     pub fn new<C: AppConfig>(
         config: C,
@@ -30,7 +33,7 @@ impl App {
         render_process_state: C::RenderProcessState,
     ) -> CefArc<Self> {
         let v_table = App(cef_app_t {
-            base: uninit_arc_vtable(),
+            base: base_arc_vtable::<cef_app_t, C>(),
             get_browser_process_handler: Some(C::get_browser_process_handler_raw),
             get_render_process_handler: None,
             get_resource_bundle_handler: None,

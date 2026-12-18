@@ -5,8 +5,7 @@ use cef_wrapper::cef_capi_sys::{
 };
 
 use crate::util::{
-    cef_arc::{CefArc, CefArcFromRust, uninit_arc_vtable},
-    starts_with::StartsWith,
+    cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, starts_with::StartsWith,
 };
 
 use super::{life_span_handler::LifeSpanHandler, render_handler::RenderHandler};
@@ -21,7 +20,7 @@ unsafe impl StartsWith<cef_base_ref_counted_t> for cef_client_t {}
 impl Client {
     pub fn new<C: ClientConfig>(config: C) -> CefArc<Self> {
         let v_table = Client(cef_client_t {
-            base: uninit_arc_vtable(),
+            base: base_arc_vtable::<cef_client_t, C>(),
             get_audio_handler: None,
             get_command_handler: None,
             get_context_menu_handler: None,

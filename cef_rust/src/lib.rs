@@ -1,4 +1,3 @@
-#![feature(allocator_api)]
 #![feature(arbitrary_self_types)]
 #![feature(cfg_sanitize)]
 #![feature(iter_collect_into)]

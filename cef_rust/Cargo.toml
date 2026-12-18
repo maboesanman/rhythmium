@@ -1,5 +1,5 @@
 [package]
-name = "rust_cef"
+name = "cef_rust"
 description = "A Safe Rust wrapper for the Chromium Embedded Framework"
 version.workspace = true
 edition.workspace = true
@@ -7,7 +7,7 @@ edition.workspace = true
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
-name = "rust_cef"
+name = "cef_rust"
 
 [features]
 default = []
@@ -17,3 +17,4 @@ bundled = []
 [dependencies]
 cef_wrapper.workspace = true
 flagset = "0.4.4"
+widestring = "1.2.1"

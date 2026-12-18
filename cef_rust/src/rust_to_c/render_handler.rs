@@ -4,12 +4,8 @@ use cef_wrapper::cef_capi_sys::{
 };
 
 use crate::{
-    c_to_rust::browser::Browser,
-    enums::paint_element_type::PaintElementType,
-    structs::{geometry::Rect, screen_info::ScreenInfo},
-    util::{
-        cef_arc::{CefArc, CefArcFromRust, uninit_arc_vtable},
-        starts_with::StartsWith,
+    c_to_rust::browser::Browser, enums::paint_element_type::PaintElementType, structs::{geometry::Rect, screen_info::ScreenInfo}, util::{
+        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, starts_with::StartsWith,
     },
 };
 
@@ -23,7 +19,7 @@ unsafe impl StartsWith<cef_base_ref_counted_t> for cef_render_handler_t {}
 impl RenderHandler {
     pub fn new<C: RenderHandlerConfig>(config: C) -> CefArc<Self> {
         let v_table = RenderHandler(cef_render_handler_t {
-            base: uninit_arc_vtable(),
+            base: base_arc_vtable::<cef_render_handler_t, C>(),
             get_accessibility_handler: None,
             get_root_screen_rect: None,
             get_view_rect: Some(C::get_view_rect_raw),
