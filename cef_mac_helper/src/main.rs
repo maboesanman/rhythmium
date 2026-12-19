@@ -6,7 +6,7 @@ use cef_rust::{
     structs::main_args::MainArgs,
 };
 
-fn main() -> Result<(), i32> {
+fn main() -> std::process::ExitCode {
     #[cfg(target_os = "macos")]
     return inner();
 
@@ -15,7 +15,12 @@ fn main() -> Result<(), i32> {
 }
 
 #[cfg(target_os = "macos")]
-fn inner() -> Result<(), i32> {
+fn inner() -> std::process::ExitCode {
     try_start_subprocess::try_start_subprocess_from_rel_cef_framework_path("../../..");
-    execute_process(MainArgs::from_env())
+    let exit_code = execute_process(MainArgs::from_env());
+    if exit_code >= 0 {
+        std::process::ExitCode::from(exit_code as u8)
+    } else {
+        std::process::ExitCode::SUCCESS
+    }
 }

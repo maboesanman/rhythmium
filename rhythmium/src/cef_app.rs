@@ -95,7 +95,7 @@ impl Paths {
     }
 }
 
-pub fn get_settings(paths: &Paths) -> Settings {
+pub fn get_settings(paths: &Paths) -> Settings<'_> {
     Settings {
         windowless_rendering_enabled: true,
         external_message_pump: true,

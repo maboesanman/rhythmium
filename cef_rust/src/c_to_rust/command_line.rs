@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 use cef_sys::cef_capi_sys::{
     cef_command_line_create, cef_command_line_t, cef_main_args_t,
 };
@@ -7,7 +5,7 @@ use widestring::{U16Str, u16str};
 
 use crate::{
     structs::main_args::MainArgs, util::{
-        cef_arc::CefArc, cef_string::CefOwnedString, rust_new_type::cef_refcounted_newtype, wrap::{wrap_arg_str, wrap_callback_arg_str, wrap_ret_string},
+        cef_arc::CefArc, cef_string::CefOwnedString, rust_new_type::cef_refcounted_newtype, wrap::{wrap_arg_str, wrap_ret_string},
     },
 };
 
@@ -181,12 +179,13 @@ impl CommandLine {
     // }
 
     pub fn get_process_type(&self) -> ProcessType {
-        let switch_value = self.get_switch_value(u16str!("kProcessType"));
+        // These must match the Chromium switch names/values, not the C++ identifiers.
+        let switch_value = self.get_switch_value(u16str!("type"));
         let switch_value: Option<&[u16]> = switch_value.as_deref().map(|x| x.as_slice());
 
         #[cfg(target_os = "linux")]
-        const ZYGOTE_NAME: &[u16] = u16str!("kZygoteProcess").as_slice();
-        const RENDERER_NAME: &[u16] = u16str!("kRendererProcess").as_slice();
+        const ZYGOTE_NAME: &[u16] = u16str!("zygote").as_slice();
+        const RENDERER_NAME: &[u16] = u16str!("renderer").as_slice();
 
         match switch_value.as_deref().as_deref() {
             None => ProcessType::Browser,

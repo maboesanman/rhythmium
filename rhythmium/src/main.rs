@@ -59,10 +59,10 @@ pub fn main() {
             grid_row: line(1),
             grid_column: line(1),
             margin: Rect {
-                top: length(16.0),
-                bottom: length(16.0),
-                left: length(16.0),
-                right: length(16.0),
+                top: length(16.0f32),
+                bottom: length(16.0f32),
+                left: length(16.0f32),
+                right: length(16.0f32),
             },
             ..Default::default()
         })
@@ -72,11 +72,11 @@ pub fn main() {
         .new_with_children(
             Style {
                 display: Display::Grid,
-                grid_template_columns: vec![fr(1.0)],
-                grid_template_rows: vec![fr(1.0)],
+                grid_template_columns: vec![fr(1.0f32)],
+                grid_template_rows: vec![fr(1.0f32)],
                 size: Size {
-                    width: percent(1.0),
-                    height: percent(1.0),
+                    width: percent(1.0f32),
+                    height: percent(1.0f32),
                 },
                 ..Default::default()
             },

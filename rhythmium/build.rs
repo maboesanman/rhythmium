@@ -8,7 +8,6 @@ fn main() {
 
         let CefVersionFile {
             version,
-            api_version: _,
         } = read_cef_version_file();
         let platform = get_platform();
 
@@ -44,25 +43,13 @@ fn read_cef_version_file() -> CefVersionFile {
         .as_str()
         .to_string();
 
-    let re = regex::Regex::new(r#"set\(CEF_API_VERSION_VALUE (\d+)\)"#).unwrap();
-    let api_version = re
-        .captures(&contents)
-        .unwrap()
-        .get(1)
-        .unwrap()
-        .as_str()
-        .parse()
-        .unwrap();
-
     CefVersionFile {
         version,
-        api_version,
     }
 }
 
 struct CefVersionFile {
     version: String,
-    api_version: u32,
 }
 
 fn get_platform() -> &'static str {

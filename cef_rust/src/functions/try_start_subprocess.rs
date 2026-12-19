@@ -40,10 +40,8 @@ pub fn try_start_subprocess(main_args: &crate::structs::main_args::MainArgs) {
         command_line::ProcessType::Other => {}
     }
 
-    match execute_process(main_args.clone()) {
-        Ok(_) => {}
-        Err(e) => {
-            std::process::exit(e);
-        }
+    let exit_code = execute_process(main_args.clone());
+    if exit_code >= 0 {
+        std::process::exit(exit_code);
     }
 }

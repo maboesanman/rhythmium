@@ -17,18 +17,26 @@ pub fn initialize<F>(main_args: MainArgs, settings: Settings, app_factory: F) ->
 where
     F: FnOnce() -> CefArc<App>,
 {
-    try_start_subprocess(&main_args);
     unsafe {
         let library_hash_ptr = cef_api_hash(CEF_API_VERSION_VALUE, 0);
-        if !library_hash_ptr.is_null() {
-            let library_hash = CStr::from_ptr(library_hash_ptr).to_str().unwrap_or("");
-            assert_eq!(
-                library_hash,
-                CEF_API_HASH_PLATFORM,
-                "CEF binary hash mismatch: built against API version {} but library returned a different hash",
-                CEF_API_VERSION_VALUE,
+        if library_hash_ptr.is_null() {
+            panic!(
+                "CEF library does not support API version {} (or the API version was already configured)",
+                CEF_API_VERSION_VALUE
             );
         }
+        let library_hash = CStr::from_ptr(library_hash_ptr).to_str().unwrap_or("");
+        assert_eq!(
+            library_hash,
+            CEF_API_HASH_PLATFORM,
+            "CEF binary hash mismatch: built against API version {} but library returned a different hash",
+            CEF_API_VERSION_VALUE,
+        );
+    }
+
+    try_start_subprocess(&main_args);
+
+    unsafe {
         cef_initialize(
             &main_args.into(),
             &settings.into(),

@@ -30,6 +30,7 @@ pub use expire_handle::ExpireHandle;
 ///
 /// The name comes from the idea that we are converting a stream of events into another stream of events,
 /// perhaps in the way a stream of music notes can be *transposed* into another stream of music notes.
+#[allow(async_fn_in_trait)]
 pub trait Transposer: Sized {
     /// The type used as the 'time' for events. This must be Ord and Copy because it is frequently used for comparisons,
     /// and it must be [`Default`] because the default value is used for the timestamp of events emitted.
@@ -119,6 +120,7 @@ pub trait TransposerInput: 'static + Sized + Hash + Eq + Copy + Ord {
 
 /// This trait is for handling input events.
 /// You need to implement this trait for your transposer to be able to handle input events.
+#[allow(async_fn_in_trait)]
 pub trait TransposerInputEventHandler<I: TransposerInput<Base = Self>>: Transposer {
     /// The function to register an input.
     /// This occurs before the init function is run.
