@@ -61,14 +61,17 @@ impl AppConfig for RhythmiumCefApp {
     }
 }
 
+#[derive(Debug)]
 pub struct Paths {
     root_cache_path: U16String,
     #[cfg(all(target_os = "macos", not(feature = "bundled")))]
     framework_dir_path: U16String,
     #[cfg(all(target_os = "macos", not(feature = "bundled")))]
     main_bundle_path: U16String,
-    #[cfg(all(target_os = "linux", not(feature = "bundled")))]
+    #[cfg(all(not(target_os = "macos"), not(feature = "bundled")))]
     resources_dir_path: U16String,
+    #[cfg(all(not(target_os = "macos"), not(feature = "bundled")))]
+    locales_dir_path: U16String,
 }
 
 impl Paths {
@@ -83,14 +86,18 @@ impl Paths {
             Ok(U16String::from_os_str(path.as_os_str()))
         }
 
+        let cef_dist_dir_path = parent_dir.join(format!("../../third_party/cef/cef_binary_{}_{}/", cef_rust::CEF_VERSION, cef_rust::CEF_PLATFORM));
+
         Ok(Self {
             root_cache_path: resolve(parent_dir.join("../../cache_root"))?,
             #[cfg(all(target_os = "macos", not(feature = "bundled")))]
             framework_dir_path:  resolve(parent_dir.join("../../build/lib/Frameworks/Chromium Embedded Framework.framework"))?,
             #[cfg(all(target_os = "macos", not(feature = "bundled")))]
             main_bundle_path:  resolve(parent_dir.join("../../build/lib/rhythmium_partial_bundle.app"))?,
-            #[cfg(all(target_os = "linux", not(feature = "bundled")))]
-            resources_dir_path: resolve(parent_dir.join(format!("../../third_party/cef/cef_binary_{}_{}/Resources/", cef_rust::CEF_VERSION, cef_rust::CEF_PLATFORM)))?,
+            #[cfg(all(not(target_os = "macos"), not(feature = "bundled")))]
+            resources_dir_path: resolve(cef_dist_dir_path.join("Resources"))?,
+            #[cfg(all(not(target_os = "macos"), not(feature = "bundled")))]
+            locales_dir_path: resolve(cef_dist_dir_path.join("Resources/locales"))?,
         })
     }
 }
@@ -107,8 +114,10 @@ pub fn get_settings(paths: &Paths) -> Settings<'_> {
         framework_dir_path: Some(&paths.framework_dir_path),
         #[cfg(all(target_os = "macos", not(feature = "bundled")))]
         main_bundle_path: Some(&paths.main_bundle_path),
-        #[cfg(all(target_os = "linux", not(feature = "bundled")))]
+        #[cfg(all(not(target_os = "macos"), not(feature = "bundled")))]
         resources_dir_path: Some(&paths.resources_dir_path),
+        #[cfg(all(not(target_os = "macos"), not(feature = "bundled")))]
+        locales_dir_path: Some(&paths.locales_dir_path),
         ..Default::default()
     }
 }
