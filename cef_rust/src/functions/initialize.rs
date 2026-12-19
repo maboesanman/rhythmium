@@ -13,7 +13,7 @@ use crate::{
 
 use super::try_start_subprocess::try_start_subprocess;
 
-pub fn initialize<F>(main_args: MainArgs, settings: &Settings, app_factory: F) -> Result<(), i32>
+pub fn initialize<F>(main_args: MainArgs, settings: Settings, app_factory: F) -> Result<(), i32>
 where
     F: FnOnce() -> CefArc<App>,
 {
@@ -39,7 +39,7 @@ where
     Ok(())
 }
 
-pub fn initialize_from_env<F>(settings: &Settings, app_factory: F) -> Result<(), i32>
+pub fn initialize_from_env<F>(settings: Settings, app_factory: F) -> Result<(), i32>
 where
     F: FnOnce() -> CefArc<App>,
 {

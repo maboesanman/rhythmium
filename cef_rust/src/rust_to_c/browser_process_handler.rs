@@ -1,19 +1,18 @@
 use std::cell::UnsafeCell;
 
 use cef_sys::cef_capi_sys::{
-    _cef_browser_process_handler_t, cef_base_ref_counted_t, cef_browser_process_handler_t,
+    _cef_browser_process_handler_t, cef_browser_process_handler_t,
 };
 
 use crate::util::{
-    cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, starts_with::StartsWith,
+    cef_arc::{CefArc, CefArcFromRust, base_arc_vtable},
+    rust_new_type::cef_refcounted_newtype,
 };
 
-#[repr(transparent)]
-pub struct BrowserProcessHandler(pub(crate) cef_browser_process_handler_t);
-
-unsafe impl StartsWith<cef_browser_process_handler_t> for BrowserProcessHandler {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for BrowserProcessHandler {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for cef_browser_process_handler_t {}
+cef_refcounted_newtype!(
+    BrowserProcessHandler,
+    cef_browser_process_handler_t
+);
 
 impl BrowserProcessHandler {
     pub fn new<C: BrowserProcessHandlerConfig>(

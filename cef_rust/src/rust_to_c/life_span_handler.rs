@@ -1,17 +1,17 @@
-use cef_sys::cef_capi_sys::{cef_base_ref_counted_t, cef_browser_t, cef_life_span_handler_t};
+use cef_sys::cef_capi_sys::{cef_browser_t, cef_life_span_handler_t};
 
 use crate::{
-    c_to_rust::browser::Browser, util::{
-        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, starts_with::StartsWith,
+    c_to_rust::browser::Browser,
+    util::{
+        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable},
+        rust_new_type::cef_refcounted_newtype,
     },
 };
 
-#[repr(transparent)]
-pub struct LifeSpanHandler(pub(crate) cef_life_span_handler_t);
-
-unsafe impl StartsWith<cef_life_span_handler_t> for LifeSpanHandler {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for LifeSpanHandler {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for cef_life_span_handler_t {}
+cef_refcounted_newtype!(
+    LifeSpanHandler,
+    cef_life_span_handler_t
+);
 
 impl LifeSpanHandler {
     pub fn new<C: LifeSpanHandlerConfig>(config: C) -> CefArc<Self> {

@@ -11,3 +11,5 @@ pub mod functions;
 pub mod rust_to_c;
 pub mod structs;
 pub mod util;
+
+pub use cef_sys::{CEF_VERSION, CEF_PLATFORM};

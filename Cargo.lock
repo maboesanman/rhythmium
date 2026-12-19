@@ -1989,10 +1989,12 @@ dependencies = [
  "log",
  "parking_lot",
  "rand",
+ "regex",
  "serde",
  "taffy",
  "tokio",
  "wgpu",
+ "widestring",
  "winit",
 ]
 

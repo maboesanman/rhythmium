@@ -38,7 +38,9 @@ pub fn main() {
         }
     });
 
-    if let Err(e) = initialize_from_env(&cef_app::get_settings(), || RhythmiumCefApp::new(proxy)) {
+    let paths = cef_app::Paths::new().unwrap();
+
+    if let Err(e) = initialize_from_env(cef_app::get_settings(&paths), || RhythmiumCefApp::new(proxy)) {
         exit(e);
     }
 

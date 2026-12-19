@@ -1,15 +1,10 @@
-use cef_sys::cef_capi_sys::{cef_base_ref_counted_t, cef_browser_t};
+use cef_sys::cef_capi_sys::cef_browser_t;
 
-use crate::util::{cef_arc::CefArc, starts_with::StartsWith};
+use crate::util::{cef_arc::CefArc, rust_new_type::cef_refcounted_newtype};
 
 use super::browser_host::BrowserHost;
 
-#[repr(transparent)]
-pub struct Browser(pub(crate) cef_browser_t);
-
-unsafe impl StartsWith<cef_browser_t> for Browser {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for Browser {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for cef_browser_t {}
+cef_refcounted_newtype!(Browser, cef_browser_t);
 
 impl Browser {
     pub fn get_host(&self) -> CefArc<BrowserHost> {

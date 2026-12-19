@@ -8,18 +8,22 @@ default-run = "rhythmium"
 [dependencies]
 anyhow.workspace = true
 bytemuck.workspace = true
+cef_rust.workspace = true
 env_logger.workspace = true
 futures.workspace = true
 image = { workspace = true, features = ["jpeg", "png"] }
 log.workspace = true
 parking_lot.workspace = true
 rand.workspace = true
-cef_rust.workspace = true
 serde.workspace = true
 taffy = { workspace = true, features = ["serde"] }
 tokio.workspace = true
 wgpu.workspace = true
+widestring.workspace = true
 winit.workspace = true
+
+[build-dependencies]
+regex.workspace = true
 
 [features]
 default = []

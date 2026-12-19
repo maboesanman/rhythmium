@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use parking_lot::Mutex;
 use cef_rust::{
     c_to_rust::command_line::CommandLine,
@@ -9,6 +11,7 @@ use cef_rust::{
     structs::settings::Settings,
     util::cef_arc::CefArc,
 };
+use widestring::{U16Str, U16String, u16str};
 use winit::event_loop::EventLoopProxy;
 
 use crate::RhythmiumEvent;
@@ -40,13 +43,13 @@ impl AppConfig for RhythmiumCefApp {
 
     fn on_before_command_line_processing(
         &self,
-        process_type: Option<&str>,
+        process_type: Option<&U16Str>,
         command_line: &mut CommandLine,
     ) {
         if process_type.is_none() {
             #[cfg(target_os = "macos")]
-            command_line.append_switch("use-mock-keychain");
-            command_line.append_switch_with_value("autoplay-policy", "no-user-gesture-required");
+            command_line.append_switch(u16str!("use-mock-keychain"));
+            command_line.append_switch_with_value(u16str!("autoplay-policy"), u16str!("no-user-gesture-required"));
         }
     }
 
@@ -58,33 +61,54 @@ impl AppConfig for RhythmiumCefApp {
     }
 }
 
-pub fn get_settings() -> Settings {
-    #[cfg(not(feature = "bundled"))]
-    let exec_dir = std::env::current_exe().unwrap();
-    #[cfg(not(feature = "bundled"))]
-    let parent_dir = exec_dir.parent().unwrap();
+pub struct Paths {
+    root_cache_path: U16String,
+    #[cfg(all(target_os = "macos", not(feature = "bundled")))]
+    framework_dir_path: U16String,
+    #[cfg(all(target_os = "macos", not(feature = "bundled")))]
+    main_bundle_path: U16String,
+    #[cfg(all(target_os = "linux", not(feature = "bundled")))]
+    resources_dir_path: U16String,
+}
 
+impl Paths {
+    pub fn new() -> std::io::Result<Self> {
+        #[cfg(not(feature = "bundled"))]
+        let exec_dir = std::env::current_exe().unwrap();
+        #[cfg(not(feature = "bundled"))]
+        let parent_dir = exec_dir.parent().unwrap();
+
+        fn resolve(path: PathBuf) -> std::io::Result<U16String> {
+            let path = path.canonicalize()?;
+            Ok(U16String::from_os_str(path.as_os_str()))
+        }
+
+        Ok(Self {
+            root_cache_path: resolve(parent_dir.join("../../cache_root"))?,
+            #[cfg(all(target_os = "macos", not(feature = "bundled")))]
+            framework_dir_path:  resolve(parent_dir.join("../../build/lib/Frameworks/Chromium Embedded Framework.framework"))?,
+            #[cfg(all(target_os = "macos", not(feature = "bundled")))]
+            main_bundle_path:  resolve(parent_dir.join("../../build/lib/rhythmium_partial_bundle.app"))?,
+            #[cfg(all(target_os = "linux", not(feature = "bundled")))]
+            resources_dir_path: resolve(parent_dir.join(format!("../../third_party/cef/cef_binary_{}_{}/Resources/", cef_rust::CEF_VERSION, cef_rust::CEF_PLATFORM)))?,
+        })
+    }
+}
+
+pub fn get_settings(paths: &Paths) -> Settings {
     Settings {
         windowless_rendering_enabled: true,
         external_message_pump: true,
         log_severity: LogSeverity::Debug,
         // chrome_runtime: true,
         #[cfg(not(feature = "bundled"))]
-        root_cache_path: Some(
-            parent_dir.join("../../cache_root"),
-        ),
+        root_cache_path: Some(&paths.root_cache_path),
         #[cfg(all(target_os = "macos", not(feature = "bundled")))]
-        framework_dir_path: Some(
-            parent_dir.join("../../build/lib/Frameworks/Chromium Embedded Framework.framework"),
-        ),
+        framework_dir_path: Some(&paths.framework_dir_path),
         #[cfg(all(target_os = "macos", not(feature = "bundled")))]
-        main_bundle_path: Some(
-            parent_dir.join("../../build/lib/rhythmium_partial_bundle.app"),
-        ),
+        main_bundle_path: Some(&paths.main_bundle_path),
         #[cfg(all(target_os = "linux", not(feature = "bundled")))]
-        resources_dir_path: Some(
-            parent_dir.join("../../third_party/cef/cef_binary_121.3.2+gce31761+chromium-121.0.6167.75_linux64/Resources/"),
-        ),
+        resources_dir_path: Some(&paths.resources_dir_path),
         ..Default::default()
     }
 }

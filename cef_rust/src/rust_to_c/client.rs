@@ -1,21 +1,17 @@
 // use crate::util::{cef_arc::{CefArc, VTableKindArc}, cef_type::VTable};
 
 use cef_sys::cef_capi_sys::{
-    cef_base_ref_counted_t, cef_client_t, cef_life_span_handler_t, cef_render_handler_t,
+    cef_client_t, cef_life_span_handler_t, cef_render_handler_t,
 };
 
 use crate::util::{
-    cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, starts_with::StartsWith,
+    cef_arc::{CefArc, CefArcFromRust, base_arc_vtable},
+    rust_new_type::cef_refcounted_newtype,
 };
 
 use super::{life_span_handler::LifeSpanHandler, render_handler::RenderHandler};
 
-#[repr(transparent)]
-pub struct Client(pub(crate) cef_client_t);
-
-unsafe impl StartsWith<cef_client_t> for Client {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for Client {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for cef_client_t {}
+cef_refcounted_newtype!(Client, cef_client_t);
 
 impl Client {
     pub fn new<C: ClientConfig>(config: C) -> CefArc<Self> {

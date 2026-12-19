@@ -6,22 +6,28 @@ fn main() {
     println!("cargo:rerun-if-changed=wrapper.h");
     println!("cargo:rerun-if-changed=../cmake/CEFVersion.cmake");
 
-    let cef_dir = get_cef_dir();
+    let CefVersionFile {
+        version,
+        api_version,
+    } = read_cef_version_file();
+    let platform = get_platform();
+
+    let cef_dir = std::env::current_dir().unwrap().join(format!(
+        "../third_party/cef/cef_binary_{version}_{platform}"
+    ));
 
     println!(
         "cargo:rerun-if-changed={}",
         cef_dir.join("include/cef_api_versions.h").display()
     );
 
-    let api_version = get_cef_api_version();
     let api_hash = get_cef_api_hash(&cef_dir, api_version);
 
     let consts_path = Path::new(&std::env::var("OUT_DIR").unwrap()).join("consts.rs");
     std::fs::write(
         &consts_path,
         format!(
-            "pub const CEF_API_VERSION_VALUE: i32 = {};\npub const CEF_API_HASH_PLATFORM: &str = \"{}\";\n",
-            api_version, api_hash
+            "pub const CEF_API_VERSION_VALUE: i32 = {api_version};\npub const CEF_API_HASH_PLATFORM: &str = \"{api_hash}\";\npub const CEF_VERSION: &str = \"{version}\";\npub const CEF_PLATFORM: &str = \"{platform}\";\n",
         ),
     )
     .expect("Unable to write consts.rs");
@@ -59,13 +65,17 @@ fn main() {
     #[cfg(target_os = "linux")]
     {
         println!("cargo:rustc-link-lib=dylib=cef");
+        println!(
+            "cargo:rustc-link-arg=-Wl,-rpath,{}",
+            cef_target_dir.display()
+        );
     }
 
     // set up bindgen for capi
     let bindings = bindgen::Builder::default()
         .header("wrapper.h")
         .clang_arg(format!("-I{}", cef_dir.display()))
-        .clang_arg(format!("-DCEF_API_VERSION={}", get_cef_api_version()))
+        .clang_arg(format!("-DCEF_API_VERSION={}", api_version))
         .parse_callbacks(Box::new(bindgen::CargoCallbacks::new()))
         .generate()
         .expect("Unable to generate bindings");
@@ -76,31 +86,63 @@ fn main() {
         .expect("Unable to write bindings");
 }
 
-fn read_cef_version_file() -> (std::path::PathBuf, String) {
+fn read_cef_version_file() -> CefVersionFile {
     let current_dir = std::env::current_dir().unwrap();
     let path = current_dir.join("../cmake/CEFVersion.cmake");
     let contents = std::fs::read_to_string(&path).unwrap();
-    (current_dir, contents)
-}
 
-fn get_cef_api_version() -> u32 {
-    let (_, version_file) = read_cef_version_file();
+    let re = regex::Regex::new(r#"set\(CEF_VERSION "([a-z0-9-\.\+]+)"\)"#).unwrap();
+    let version = re
+        .captures(&contents)
+        .unwrap()
+        .get(1)
+        .unwrap()
+        .as_str()
+        .to_string();
+
     let re = regex::Regex::new(r#"set\(CEF_API_VERSION_VALUE (\d+)\)"#).unwrap();
-    re.captures(&version_file)
+    let api_version = re
+        .captures(&contents)
         .unwrap()
         .get(1)
         .unwrap()
         .as_str()
         .parse()
-        .unwrap()
+        .unwrap();
+
+    CefVersionFile {
+        version,
+        api_version,
+    }
+}
+
+struct CefVersionFile {
+    version: String,
+    api_version: u32,
+}
+
+fn get_platform() -> &'static str {
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    let platform = "macosarm64";
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    let platform = "macosx64";
+    #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
+    let platform = "windows64";
+    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+    let platform = "linux64";
+
+    platform
 }
 
 fn get_cef_api_hash(cef_dir: &std::path::Path, version: u32) -> String {
     // Write a stub that expands to just the platform hash string literal.
     let out_dir = std::env::var("OUT_DIR").unwrap();
     let stub_path = Path::new(&out_dir).join("cef_hash_probe.h");
-    std::fs::write(&stub_path, "#include \"include/cef_api_hash.h\"\nCEF_API_HASH_PLATFORM\n")
-        .expect("Unable to write cef_hash_probe.h");
+    std::fs::write(
+        &stub_path,
+        "#include \"include/cef_api_hash.h\"\nCEF_API_HASH_PLATFORM\n",
+    )
+    .expect("Unable to write cef_hash_probe.h");
 
     // Run the C preprocessor on the stub so the macros get expanded.
     let compiler = cc::Build::new()
@@ -129,25 +171,4 @@ fn get_cef_api_hash(cef_dir: &std::path::Path, version: u32) -> String {
         .and_then(|c| c.get(1))
         .map(|m| m.as_str().to_string())
         .expect("Could not find CEF_API_HASH_PLATFORM in preprocessor output")
-}
-
-fn get_cef_dir() -> std::path::PathBuf {
-    // read version from CEFVersion.cmake
-    let (current_dir, version_file) = read_cef_version_file();
-
-    let re = regex::Regex::new(r#"set\(CEF_VERSION "([a-z0-9-\.\+]+)"\)"#).unwrap();
-    let version = re.captures(&version_file).unwrap().get(1).unwrap().as_str();
-
-    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-    let platform = "macosarm64";
-    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
-    let platform = "macosx64";
-    #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
-    let platform = "windows64";
-    #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-    let platform = "linux64";
-
-    current_dir.join(format!(
-        "../third_party/cef/cef_binary_{version}_{platform}"
-    ))
 }

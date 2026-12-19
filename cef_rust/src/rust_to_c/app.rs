@@ -1,24 +1,23 @@
 use std::{borrow::Borrow, cell::UnsafeCell};
 
 use cef_sys::cef_capi_sys::{
-    cef_app_t, cef_base_ref_counted_t, cef_browser_process_handler_t, cef_command_line_t,
+    cef_app_t, cef_browser_process_handler_t, cef_command_line_t,
     cef_string_t,
 };
+use widestring::U16Str;
 
 use crate::{
-    c_to_rust::command_line::CommandLine, util::{
-        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, cef_string::cef_string_utf16_into_string, starts_with::StartsWith,
+    c_to_rust::command_line::CommandLine,
+    util::{
+        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable},
+        rust_new_type::cef_refcounted_newtype,
+        wrap::wrap_callback_arg_str,
     },
 };
 
 use super::browser_process_handler::BrowserProcessHandler;
 
-#[repr(transparent)]
-pub struct App(pub(crate) cef_app_t);
-
-unsafe impl StartsWith<cef_app_t> for App {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for App {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for cef_app_t {}
+cef_refcounted_newtype!(App, cef_app_t);
 
 impl Borrow<App> for CefArc<App> {
     fn borrow(&self) -> &App {
@@ -49,7 +48,7 @@ impl App {
             AppWrapper {
                 shared: config,
                 browser_process_state,
-                _render_process_state: render_process_state,
+                render_process_state,
             },
         )
         .type_erase()
@@ -59,7 +58,7 @@ impl App {
 struct AppWrapper<C: AppConfig> {
     shared: C,
     browser_process_state: UnsafeCell<C::BrowserProcessState>,
-    _render_process_state: UnsafeCell<C::RenderProcessState>,
+    render_process_state: UnsafeCell<C::RenderProcessState>,
 }
 
 pub trait AppConfig: Sized + Send + Sync {
@@ -83,7 +82,7 @@ pub trait AppConfig: Sized + Send + Sync {
 
     fn on_before_command_line_processing(
         &self,
-        _process_type: Option<&str>,
+        _process_type: Option<&U16Str>,
         _command_line: &mut CommandLine,
     ) {
     }
@@ -130,13 +129,13 @@ pub(crate) trait AppConfigExt: AppConfig {
             let rust_impl_ptr =
                 CefArcFromRust::<App, AppWrapper<Self>>::get_rust_impl_from_ptr(ptr.cast());
             let rust_impl = &*rust_impl_ptr;
-            let process_type = cef_string_utf16_into_string(process_type);
             let command_line = command_line.cast::<CommandLine>();
             let command_line_mut = command_line.as_mut().unwrap();
 
-            rust_impl
-                .shared
-                .on_before_command_line_processing(process_type.as_deref(), command_line_mut);
+            rust_impl.shared.on_before_command_line_processing(
+                wrap_callback_arg_str(process_type),
+                command_line_mut,
+            );
 
             let _ = command_line_mut;
             let _ = CefArc::from_raw(command_line);

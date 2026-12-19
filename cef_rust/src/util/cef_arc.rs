@@ -102,7 +102,7 @@ mod c_callbacks {
 
     use cef_sys::cef_capi_sys::cef_base_ref_counted_t;
 
-    use crate::util::wrap_boolean::wrap_boolean;
+    use crate::util::wrap::wrap_boolean;
 
     use super::CefArcFromRust;
 

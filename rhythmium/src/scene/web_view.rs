@@ -11,6 +11,7 @@ use cef_rust::{
     util::cef_arc::CefArc,
 };
 use wgpu::{CommandEncoder, PipelineCompilationOptions, TextureView, util::DeviceExt};
+use widestring::u16str;
 use winit::dpi::{LogicalPosition, LogicalSize, PhysicalSize};
 
 use super::{
@@ -214,7 +215,7 @@ impl WebView {
         let size = Arc::new(RwLock::new(size));
 
         let window_info = cef_rust::structs::window_info::WindowInfo {
-            window_name: "".into(),
+            window_name: Some(u16str!("")),
             bounds: Rect {
                 x: 0,
                 y: 0,
@@ -227,7 +228,7 @@ impl WebView {
         };
 
         let browser_settings = cef_rust::structs::browser_settings::BrowserSettings {
-            windowless_frame_rate: NonZeroU32::new(60),
+            windowless_frame_rate: Some(60),
             ..Default::default()
         };
 
@@ -240,13 +241,13 @@ impl WebView {
         );
 
         let browser = BrowserHost::create_browser_sync(
-            &window_info,
+            window_info,
             client,
-            "http://webglsamples.org/aquarium/aquarium.html",
+            u16str!("http://webglsamples.org/aquarium/aquarium.html"),
             // "https://www.google.com",
             // "https://www.youtube.com/embed/DkHDLYPa71o?autoplay=1",
             // "https://codepen.io/Alina_Niko/pen/eYqyYyP",
-            &browser_settings,
+            browser_settings,
         );
         let browser_host = browser.get_host();
         let current_scale_factor = shared_wgpu_state.window.scale_factor();

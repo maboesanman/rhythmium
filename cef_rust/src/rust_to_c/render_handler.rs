@@ -1,20 +1,19 @@
 use cef_sys::cef_capi_sys::{
-    cef_base_ref_counted_t, cef_browser_t, cef_paint_element_type_t, cef_rect_t,
+    cef_browser_t, cef_paint_element_type_t, cef_rect_t,
     cef_render_handler_t, cef_screen_info_t,
 };
 
 use crate::{
-    c_to_rust::browser::Browser, enums::paint_element_type::PaintElementType, structs::{geometry::Rect, screen_info::ScreenInfo}, util::{
-        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable}, starts_with::StartsWith,
+    c_to_rust::browser::Browser,
+    enums::paint_element_type::PaintElementType,
+    structs::{geometry::Rect, screen_info::ScreenInfo},
+    util::{
+        cef_arc::{CefArc, CefArcFromRust, base_arc_vtable},
+        rust_new_type::cef_refcounted_newtype,
     },
 };
 
-#[repr(transparent)]
-pub struct RenderHandler(pub(crate) cef_render_handler_t);
-
-unsafe impl StartsWith<cef_render_handler_t> for RenderHandler {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for RenderHandler {}
-unsafe impl StartsWith<cef_base_ref_counted_t> for cef_render_handler_t {}
+cef_refcounted_newtype!(RenderHandler, cef_render_handler_t);
 
 impl RenderHandler {
     pub fn new<C: RenderHandlerConfig>(config: C) -> CefArc<Self> {
