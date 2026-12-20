@@ -32,12 +32,13 @@ fn main() {
     )
     .expect("Unable to write consts.rs");
 
-    let profile = std::env::var("PROFILE").unwrap();
-    let cef_target_dir = if profile == "debug" {
-        cef_dir.join("Debug")
-    } else {
-        cef_dir.join("Release")
-    };
+    // let profile = std::env::var("PROFILE").unwrap();
+    // let cef_target_dir = if profile == "debug" {
+    //     cef_dir.join("Debug")
+    // } else {
+    //     cef_dir.join("Release")
+    // };
+    let cef_target_dir = cef_dir.join("Release");
 
     println!(
         "cargo:rustc-link-search=native={}",
@@ -65,10 +66,10 @@ fn main() {
     #[cfg(target_os = "linux")]
     {
         println!("cargo:rustc-link-lib=dylib=cef");
-        println!(
-            "cargo:rustc-link-arg=-Wl,-rpath,{}",
-            cef_target_dir.display()
-        );
+        // println!(
+        //     "cargo:rustc-link-arg=-Wl,-rpath,{}",
+        //     cef_target_dir.display()
+        // );
     }
 
     // set up bindgen for capi

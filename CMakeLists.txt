@@ -158,7 +158,7 @@ if(OS_MAC)
 
     # Copy the Helper app bundle into the Frameworks directory.
     add_custom_command(
-      TARGET macos_framework_dir
+      TARGET macos_framework_dirCMAKE_RUNTIME_OUTPUT_DIRECTORY
       POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy_directory
               "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${_helper_output_name}.app"
@@ -168,6 +168,7 @@ if(OS_MAC)
   endforeach()
 elseif(OS_LINUX)
   set(PARTIAL_BUNDLE "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${BINARY_NAME}_partial_bundle")
+  corrosion_set_features(cef_helper FEATURES "bundled")
 
   add_custom_target(${BINARY_NAME}_partial_bundle ALL
     COMMAND ${CMAKE_COMMAND} -E make_directory
