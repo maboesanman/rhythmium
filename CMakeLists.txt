@@ -46,18 +46,19 @@ FetchContent_MakeAvailable(Corrosion)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_SOURCE_DIR}/Cargo.toml)
 corrosion_set_features(rhythmium FEATURES "bundled")
 
+set(BINARY_NAME "rhythmium")
+
 if(OS_MAC)
   set(INFO_PLIST ./resources/mac/Info.plist)
   set(HELPER_INFO_PLIST ./resources/mac/helper-Info.plist)
 
   add_custom_target(macos_framework_dir)
-  add_dependencies(macos_framework_dir cef_mac_helper)
+  add_dependencies(macos_framework_dir cef_helper)
 
-  set(BINARY_NAME "rhythmium")
   set(HELPER_TARGET "${BINARY_NAME}_helper")
   set(HELPER_OUTPUT_NAME "${BINARY_NAME} Helper")
 
-  # Output path for the main app bundle.
+  # Output path for the main app bundle.cef_mac_helper
   set(APP "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${BINARY_NAME}.app")
   set(PARTIAL_BUNDLE "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${BINARY_NAME}_partial_bundle.app")
 
@@ -144,7 +145,7 @@ if(OS_MAC)
       COMMAND ${CMAKE_COMMAND} -E make_directory
               "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${_helper_output_name}.app"
       COMMAND ${CMAKE_COMMAND} -E copy
-              "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/cef_mac_helper"
+              "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/cef_helper"
               "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${_helper_output_name}.app/Contents/MacOS/${_helper_output_name}"
       COMMAND ${CMAKE_COMMAND} -E copy
               "${_helper_info_plist}"
@@ -152,7 +153,7 @@ if(OS_MAC)
       VERBATIM
     )
     
-    add_dependencies(${_helper_target} cef_mac_helper)
+    add_dependencies(${_helper_target} cef_helper)
     add_dependencies(macos_framework_dir ${_helper_target})
 
     # Copy the Helper app bundle into the Frameworks directory.
@@ -165,4 +166,22 @@ if(OS_MAC)
       VERBATIM
     )
   endforeach()
+elseif(OS_LINUX)
+  set(PARTIAL_BUNDLE "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${BINARY_NAME}_partial_bundle")
+
+  add_custom_target(${BINARY_NAME}_partial_bundle ALL
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+            "${PARTIAL_BUNDLE}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CEF_BINARY_DIR}"
+            "${PARTIAL_BUNDLE}"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CEF_RESOURCE_DIR}"
+            "${PARTIAL_BUNDLE}"
+    COMMAND ${CMAKE_COMMAND} -E copy
+            "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/cef_helper"
+            "${PARTIAL_BUNDLE}"
+    VERBATIM)
+
+  add_dependencies(${BINARY_NAME}_partial_bundle cef_helper)
 endif()

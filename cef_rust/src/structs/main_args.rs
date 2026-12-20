@@ -1,4 +1,4 @@
-use std::ffi::{CString, c_char, c_int};
+use std::{ffi::{CString, c_char, c_int}, str::FromStr};
 
 use cef_sys::cef_capi_sys::cef_main_args_t;
 
@@ -31,12 +31,12 @@ impl From<cef_main_args_t> for MainArgs {
     }
 }
 
-impl From<MainArgs> for cef_main_args_t {
-    fn from(val: MainArgs) -> Self {
+impl From<&MainArgs> for cef_main_args_t {
+    fn from(val: &MainArgs) -> Self {
         let args: Box<[_]> = val
             .args
-            .into_iter()
-            .filter_map(|s| match CString::new(s) {
+            .iter()
+            .filter_map(|s| match CString::from_str(s) {
                 Ok(s) => Some(s.into_raw()),
                 Err(_) => None,
             })

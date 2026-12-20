@@ -1,8 +1,0 @@
-[package]
-name = "cef_mac_helper"
-version.workspace = true
-edition.workspace = true
-
-[dependencies]
-cef_rust.workspace = true
-cef_sys.workspace = true

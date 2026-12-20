@@ -9,6 +9,9 @@ edition.workspace = true
 [lib]
 name = "cef_rust"
 
+[[bin]]
+name = "cef_helper"
+
 [features]
 default = []
 sandbox = []

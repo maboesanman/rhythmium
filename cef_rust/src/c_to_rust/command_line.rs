@@ -17,7 +17,7 @@ impl CommandLine {
         unsafe { CefArc::from_raw(command_line.cast()) }
     }
 
-    pub fn new_from_main_args(main_args: MainArgs) -> CefArc<Self> {
+    pub fn new_from_main_args(main_args: &MainArgs) -> CefArc<Self> {
         let mut command_line = Self::new();
         command_line
             .try_get_mut()
@@ -55,7 +55,7 @@ impl CommandLine {
     // }
 
     #[cfg(not(target_os = "windows"))]
-    pub fn init_from_argv(&mut self, args: MainArgs) {
+    pub fn init_from_argv(&mut self, args: &MainArgs) {
         let self_ptr = &self.0 as *const _ as *mut _;
         let init_from_argv = self.0.init_from_argv.unwrap();
         let cef_main_args_t { argc, argv } = args.into();

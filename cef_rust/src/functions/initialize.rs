@@ -1,8 +1,7 @@
 use std::ffi::CStr;
 
 use cef_sys::{
-    CEF_API_HASH_PLATFORM, CEF_API_VERSION_VALUE,
-    cef_capi_sys::{cef_initialize, cef_api_hash},
+    CEF_API_HASH_PLATFORM, CEF_API_VERSION_VALUE, cef_capi_sys::{cef_api_hash, cef_initialize, cef_main_args_t},
 };
 
 use crate::{
@@ -11,9 +10,7 @@ use crate::{
     util::cef_arc::CefArc,
 };
 
-use super::try_start_subprocess::try_start_subprocess;
-
-pub fn initialize<F>(main_args: MainArgs, settings: Settings, app_factory: F) -> Result<(), i32>
+pub fn initialize<F>(main_args: &MainArgs, settings: Settings, app_factory: F) -> Result<(), i32>
 where
     F: FnOnce() -> CefArc<App>,
 {
@@ -34,11 +31,14 @@ where
         );
     }
 
-    try_start_subprocess(&main_args);
+    #[cfg(target_os = "macos")]
+    super::cef_load_library_mac::cef_load_library_mac_framework_from_app();
+
+    let main_args: cef_main_args_t = main_args.into();
 
     unsafe {
         cef_initialize(
-            &main_args.into(),
+            &main_args,
             &settings.into(),
             app_factory().into_raw().cast(),
             std::ptr::null_mut(),
@@ -52,5 +52,5 @@ where
     F: FnOnce() -> CefArc<App>,
 {
     let main_args = MainArgs::from_env();
-    initialize(main_args, settings, app_factory)
+    initialize(&main_args, settings, app_factory)
 }

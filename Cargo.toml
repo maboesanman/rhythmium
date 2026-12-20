@@ -4,7 +4,6 @@ members = [
   "rhythmium",
   "cef_rust",
   "cef_sys",
-  "cef_mac_helper",
   "cozal",
 ]
 

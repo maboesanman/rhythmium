@@ -358,14 +358,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cef_mac_helper"
-version = "0.1.0"
-dependencies = [
- "cef_rust",
- "cef_sys",
-]
-
-[[package]]
 name = "cef_rust"
 version = "0.1.0"
 dependencies = [
