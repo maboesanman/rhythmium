@@ -7,12 +7,6 @@ fn main() {
     #[cfg(target_os = "linux")]
     {
         println!("cargo:rustc-link-lib=dylib=cef");
-        #[cfg(not(feature = "bundled"))]
-        println!(
-            "cargo:rustc-link-arg=-Wl,-rpath,{}",
-            std::env::current_dir().unwrap().join(format!(
-                "../build/lib/rhythmium_partial_bundle"
-            )).display()
-        );
+        println!("cargo:rustc-link-arg=-Wl,-rpath,$ORIGIN");
     }
 }
