@@ -37,3 +37,7 @@ set(api_version ${CEF_API_VERSION_VALUE})
 
 # Load the CEF configuration (executes FindCEF.cmake).
 find_package(CEF REQUIRED)
+
+if(OS_MAC)
+  add_subdirectory(${CEF_LIBCEF_DLL_WRAPPER_PATH} libcef_dll_wrapper)
+endif()
