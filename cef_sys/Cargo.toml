@@ -3,6 +3,7 @@ name = "cef_sys"
 description = "rust bindings generated from the cef capi"
 version.workspace = true
 edition.workspace = true
+authors.workspace = true
 
 [lib]
 doctest = false

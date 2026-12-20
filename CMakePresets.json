@@ -1,0 +1,28 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "dev",
+      "displayName": "Dev (Ninja, Release)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "partial_bundle",
+      "configurePreset": "dev",
+      "targets": ["rhythmium_partial_bundle"]
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "prep",
+      "steps": [
+        { "type": "configure", "name": "dev" },
+        { "type": "build", "name": "partial_bundle" }
+      ]
+    }
+  ]
+}
