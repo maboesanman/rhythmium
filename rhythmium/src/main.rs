@@ -39,12 +39,7 @@ pub fn main() {
     });
 
     let paths = cef_app::Paths::new().unwrap();
-
-    println!("{paths:?}");
-
     let settings = cef_app::get_settings(&paths);
-
-    println!("{settings:#?}");
 
     if let Err(e) = initialize_from_env(settings, || RhythmiumCefApp::new(proxy)) {
         exit(e);

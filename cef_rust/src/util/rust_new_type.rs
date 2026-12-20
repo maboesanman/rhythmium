@@ -1,7 +1,9 @@
+#[allow(unused)]
 pub(crate) unsafe trait RustNewType {
     type CefInternal;
 }
 
+#[allow(unused)]
 pub(crate) unsafe trait CefInternal {
     type RustNewType;
 }

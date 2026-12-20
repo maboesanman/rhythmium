@@ -127,8 +127,12 @@ fn get_platform() -> &'static str {
     let platform = "macosarm64";
     #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
     let platform = "macosx64";
+    #[cfg(all(target_os = "windows", target_arch = "aarch64"))]
+    let platform = "windowsarm64";
     #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
     let platform = "windows64";
+    #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+    let platform = "linuxarm64";
     #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
     let platform = "linux64";
 

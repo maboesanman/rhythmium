@@ -14,31 +14,26 @@ set(CMAKE_CONFIGURATION_TYPES Debug Release)
 project(cef_sys)
 
 # Use folders in the resulting project files.
-set_property(GLOBAL PROPERTY OS_FOLDERS ON)
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
+# The cmake crate used by cef_sys/build.rs expects the wrapper in <build>/lib.
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-set(CMAKE_INCLUDE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/include)
 
 # Add this project's cmake/ directory to the module path.
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
 
 # Load CEF version variables (CEF_VERSION, CEF_API_VERSION_VALUE).
 include(CEFVersion)
 
 # Download and extract CEF.
 include(DownloadCEF)
-DownloadCEF("${CMAKE_SOURCE_DIR}/../third_party/cef")
+DownloadCEF("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/cef")
 
 # Add the CEF binary distribution's cmake/ directory to the module path.
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CEF_ROOT}/cmake")
+list(APPEND CMAKE_MODULE_PATH "${CEF_ROOT}/cmake")
+
+set(api_version ${CEF_API_VERSION_VALUE})
 
 # Load the CEF configuration (executes FindCEF.cmake).
 find_package(CEF REQUIRED)
-
-# Use a stable CEF API version rather than the default experimental API.
-add_compile_definitions(CEF_API_VERSION=${CEF_API_VERSION_VALUE})
-
-# Include the libcef_dll_wrapper target (executes libcef_dll/CMakeLists.txt).
-add_subdirectory(${CEF_LIBCEF_DLL_WRAPPER_PATH} libcef_dll_wrapper)

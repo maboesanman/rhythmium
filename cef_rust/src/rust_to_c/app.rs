@@ -55,6 +55,7 @@ impl App {
     }
 }
 
+#[allow(unused)]
 struct AppWrapper<C: AppConfig> {
     shared: C,
     browser_process_state: UnsafeCell<C::BrowserProcessState>,
