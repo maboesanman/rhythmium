@@ -14,6 +14,9 @@ pub fn initialize<F>(main_args: &MainArgs, settings: Settings, app_factory: F) -
 where
     F: FnOnce() -> CefArc<App>,
 {
+    #[cfg(target_os = "macos")]
+    super::cef_load_library_mac::cef_load_library_mac_framework_from_app();
+
     unsafe {
         let library_hash_ptr = cef_api_hash(CEF_API_VERSION_VALUE, 0);
         if library_hash_ptr.is_null() {
@@ -30,9 +33,6 @@ where
             CEF_API_VERSION_VALUE,
         );
     }
-
-    #[cfg(target_os = "macos")]
-    super::cef_load_library_mac::cef_load_library_mac_framework_from_app();
 
     let main_args: cef_main_args_t = main_args.into();
 

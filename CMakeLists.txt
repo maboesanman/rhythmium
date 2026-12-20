@@ -158,7 +158,7 @@ if(OS_MAC)
 
     # Copy the Helper app bundle into the Frameworks directory.
     add_custom_command(
-      TARGET macos_framework_dirCMAKE_RUNTIME_OUTPUT_DIRECTORY
+      TARGET macos_framework_dir
       POST_BUILD
       COMMAND ${CMAKE_COMMAND} -E copy_directory
               "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${_helper_output_name}.app"

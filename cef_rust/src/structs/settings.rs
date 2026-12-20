@@ -1,7 +1,6 @@
 use cef_sys::cef_capi_sys::cef_settings_t;
 use widestring::U16Str;
 
-#[cfg(not(target_os = "macos"))]
 use crate::util::cef_string::CefString;
 use crate::{
     enums::{log_item::LogItems, log_severity::LogSeverity}, util::wrap::{wrap_arg_optional_str, wrap_boolean},
@@ -71,7 +70,7 @@ impl<'a> From<Settings<'a>> for cef_settings_t {
             locale: wrap_arg_optional_str(value.locale),
 
             #[cfg(target_os = "macos")]
-            locales_dir_path: str_into_cef_string_utf16(""),
+            locales_dir_path: CefString::EMPTY,
             #[cfg(not(target_os = "macos"))]
             locales_dir_path: wrap_arg_optional_str(value.locales_dir_path),
             log_file: wrap_arg_optional_str(value.log_file),

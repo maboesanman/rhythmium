@@ -34,9 +34,9 @@ impl<'a> From<WindowInfo<'a>> for cef_window_info_t {
             #[cfg(target_os = "macos")]
             hidden: wrap_boolean(val.hidden),
             #[cfg(target_os = "macos")]
-            parent_view: ptr::null_mut(),
+            parent_view: core::ptr::null_mut(),
             #[cfg(target_os = "macos")]
-            view: ptr::null_mut(),
+            view: core::ptr::null_mut(),
         }
     }
 }

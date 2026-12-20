@@ -1,14 +1,14 @@
 
 pub fn cef_load_library_mac_framework_from_app() {
     #[cfg(feature = "bundled")]
-    try_start_subprocess_from_rel_cef_framework_path("../Frameworks");
+    cef_load_library_mac_framework("../Frameworks");
     #[cfg(not(feature = "bundled"))]
-    try_start_subprocess_from_rel_cef_framework_path("../../build/lib/Frameworks");
+    cef_load_library_mac_framework("../../build/lib/Frameworks");
 }
 
 
 pub fn cef_load_library_mac_framework_from_helper() {
-    try_start_subprocess_from_rel_cef_framework_path("../../..");
+    cef_load_library_mac_framework("../../..");
 }
 
 
